@@ -323,3 +323,213 @@ class Ajax_pagination{
 }
 // END Pagination Class
 
+Controller code 
+
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Home extends MY_Controller {
+
+  public function __construct() {
+      parent::__construct();
+       $this->load->library('Ajax_pagination');
+       $this->perPage = 3;
+      // Load Model..
+      $this->load->model('home_model');
+  }
+
+	/**
+	 * Index Page for this controller.
+	 *
+	 */
+	public function index()
+	{
+            $data = array();
+
+            // excellence pagination
+
+            $totalRecExcellence = $this->home_model->getAllHotels('',1,array('user'),'',array('hotel.id' => 'desc'),'','yes');
+
+            $configExcellence['target']      = '#excellent';
+            $configExcellence['base_url']    = site_url('home/ajaxExcellenceHotels');
+            $configExcellence['total_rows']  = $totalRecExcellence;
+            $configExcellence['per_page']    = $this->perPage;
+
+
+
+            $this->ajax_pagination->initialize($configExcellence);
+
+
+              $data['excellence_page_links'] = '';
+            if($totalRecExcellence > $this->perPage   )
+            {
+             $data['excellence_page_links'] = $this->ajax_pagination->create_links();
+            }
+
+            $data['excellence_hotels'] = $this->home_model->getAllHotels('',1,array('user'),$this->perPage,array('hotel.id' => 'desc'));
+
+            // premium pagination
+
+             $totalRecPremium = $this->home_model->getAllHotels('',2,array('user'),'',array('hotel.id' => 'desc'),'','yes');
+
+            $configPremium['target_premium']      = '#premium';
+            $configPremium['base_url_premium']    = site_url('home/ajaxPremiumHotels');
+            $configPremium['total_rows']  = $totalRecPremium;
+            $configPremium['per_page']    = $this->perPage;
+
+
+            $this->ajax_pagination->initialize($configPremium);
+
+
+             $data['premium_page_links'] = '';
+
+            if($totalRecPremium >  $this->perPage  )
+            {
+             $data['premium_page_links'] = $this->ajax_pagination->create_links();
+            }
+
+            $data['premium_hotels'] = $this->home_model->getAllHotels('',2,array('user'),$this->perPage,array('hotel.id' => 'desc'));
+
+
+            // freemium pagination
+
+            $totalRecFreemium = $this->home_model->getAllHotels('',3,array('user'),'',array('hotel.id' => 'desc'),'','yes');
+
+            $configFreemium['target_free']      = '#free';
+            $configFreemium['base_url_free'] = site_url('home/ajaxFreemiumHotels');
+            $configFreemium['total_rows']  = $totalRecFreemium;
+            $configFreemium['per_page']    = $this->perPage;
+
+
+            $this->ajax_pagination->initialize($configFreemium);
+
+
+             $data['freemium_page_links'] = '';
+            if(  $totalRecFreemium > $this->perPage )
+            {
+             $data['freemium_page_links'] = $this->ajax_pagination->create_links();
+            }
+
+            $data['freemium_hotels'] = $this->home_model->getAllHotels('',3,array('user'),$this->perPage,array('hotel.id' => 'desc'));
+
+            //echo "<pre>"; print_r($data); die;
+
+            $this->template->write_view('contain_area','/home/index', $data, TRUE);
+
+            $this->template->render();
+
+       }
+
+  function ajaxExcellenceHotels()
+    {
+ 
+        $page = $this->input->post('page');
+        if(!$page){
+            $offset = 0;
+        }else{
+            $offset = $page;
+        }
+        //total rows count
+        $totalRec = $this->home_model->getAllHotels('',1,array('user'),'',array('hotel.id' => 'desc'),'','yes');
+
+        //pagination configuration
+         $configExcellence['target']      = '#excellent';
+        $configExcellence['target_premium'] = '#premium';
+        $configExcellence['target_free']  = '#free';
+        $configExcellence['base_url']    = site_url('home/ajaxExcellenceHotels/');
+        $configExcellence['base_url_premium']    = site_url('home/ajaxPremiumHotels/');
+        $configExcellence['base_url_free']    = site_url('home/ajaxFreemiumHotels/');
+        $configExcellence['total_rows']  = $totalRec;
+        $configExcellence['per_page']    = $this->perPage;
+
+        $this->ajax_pagination->initialize($configExcellence);
+        //get the posts data
+
+       $data['excellence_hotels'] =  $this->home_model->getAllHotels('',1,array('user'),$this->perPage,array('hotel.id' => 'desc'),$offset);
+
+       $data['excellence_page_links'] = $this->ajax_pagination->create_links();
+
+        //load the view
+        $this->load->view('home/ajax-excellence-hotels', $data, false);
+    }
+
+    function ajaxPremiumHotels()
+    {
+        
+        $page = $this->input->post('page');
+        if(!$page){
+            $offset = 0;
+        }else{
+            $offset = $page;
+        }
+        //total rows count
+        $totalRec = $this->home_model->getAllHotels('',2,array('user'),'',array('hotel.id' => 'desc'),'','yes');
+
+        //pagination configuration
+        $configPremium['target']      = '#excellent';
+        $configPremium['target_premium'] = '#premium';
+        $configPremium['target_free']  = '#free';
+        $configPremium['base_url']    = site_url('home/ajaxExcellenceHotels/');
+        $configPremium['base_url_free']    = site_url('home/ajaxFreemiumHotels/');
+        $configPremium['base_url_premium']    = site_url('home/ajaxPremiumHotels/');
+        $configPremium['total_rows']  = $totalRec;
+        $configPremium['per_page']    = $this->perPage;
+
+
+
+        $this->ajax_pagination->initialize($configPremium);
+        //get the posts data
+
+       $data['premium_hotels'] =  $this->home_model->getAllHotels('',2,array('user'),$this->perPage,array('hotel.id' => 'desc'),$offset);
+      
+        //load the view
+        $this->load->view('home/ajax-premium-hotels', $data, false);
+    }
+
+    function ajaxFreemiumHotels()
+    {
+       
+        $page = $this->input->post('page');
+        if(!$page){
+            $offset = 0;
+        }else{
+            $offset = $page;
+        }
+        //total rows count
+        $totalRec = $this->home_model->getAllHotels('',3,array('user'),'',array('hotel.id' => 'desc'),'','yes');
+
+        //pagination configuration
+        $configFreemium['target']      = '#excellent';
+        $configFreemium['target_premium'] = '#premium';
+        $configFreemium['target_free']  = '#free';
+        $configFreemium['base_url']    = site_url('home/ajaxExcellenceHotels/');
+        $configFreemium['base_url_free']    = site_url('home/ajaxFreemiumHotels/');
+        $configFreemium['base_url_premium']    = site_url('home/ajaxPremiumHotels/');
+
+        $configFreemium['total_rows']  = $totalRec;
+        $configFreemium['per_page']    = $this->perPage;
+
+
+        $this->ajax_pagination->initialize($configFreemium);
+        //get the posts data
+
+       $data['freemium_hotels'] =  $this->home_model->getAllHotels('',3,array('user'),$this->perPage,array('hotel.id' => 'desc'),$offset);
+
+       $data['freemium_page_links'] = $this->ajax_pagination->create_links();
+
+        //load the view
+        $this->load->view('home/ajax-freemium-hotels', $data, false);
+    }
+
+}
+
+// in view file 
+
+
+<div class="clearfix pagination-wrap">
+        <?php echo $excellence_page_links;?>
+      </div>
+
+<div class="clearfix pagination-wrap">
+        <?php echo $premium_page_links;?>
+      </div>
