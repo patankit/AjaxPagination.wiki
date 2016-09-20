@@ -533,3 +533,7 @@ class Home extends MY_Controller {
 <div class="clearfix pagination-wrap">
         <?php echo $premium_page_links;?>
       </div>
+  <div role="tabpanel" class="tab-pane fade" id="free">
+<div class="clearfix pagination-wrap">
+        <?php echo $freemium_page_links;?>
+      </div>
